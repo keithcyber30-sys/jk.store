@@ -1,0 +1,9 @@
+{
+  "name": "jk-store",
+  "main": "_worker.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "build": { "command": "mkdir -p public && cp index.html app.js admin.js logo.webp public/" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "kv_namespaces": [{ "binding": "STORE" }]
+}
