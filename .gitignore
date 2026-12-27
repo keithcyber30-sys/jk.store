@@ -12,3 +12,7 @@
 .npm/
 .termux/
 .gitconfig
+.ssh/
+.npm/
+.termux/
+.gitconfig
