@@ -5,4 +5,4 @@
   "keep_vars": true,
   "build": { "command": "mkdir -p public && cp index.html app.js admin.js logo.webp public/" },
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-    "kv_namespaces": [{ "binding": "STORE", "id": "7909c0dcd1364319896dd30c11dd64ee" }
+    "kv_namespaces": [{ "binding": "STORE", "id": "7909c0dcd1364319896dd30c11dd64ee" }]
