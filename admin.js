@@ -15,13 +15,15 @@ $('#dots').onclick=async()=>{
 const F={title:'Headline',tag:'Tagline',accent:'Accent colour',bg:'Background colour',client:'AdSense publisher ID (ca-pub-…)',slot_top:'Top ad slot',slot_feed:'Feed ad slot',slot_bottom:'Bottom ad slot',admobApp:'AdMob app ID',admobInterstitial:'AdMob interstitial ID'};
 async function panel(edit={}){
  const counts=await api('stats'),c=data.config;
- shell(`<h2>${edit.id?'Edit item':'Add item'}</h2><form id="it"><input name="title" placeholder="Title" required value="${esc(edit.title)}"><select name="cat">${CATS.slice(1).map(x=>`<option ${x===edit.cat?'selected':''}>${x}</option>`).join('')}</select><textarea name="desc" placeholder="Description">${esc(edit.desc)}</textarea><input name="url" placeholder="Link (or choose a file)" value="${esc(edit.url)}"><input name="file" type="file"><button class="on">Save item</button></form>
+ shell(`<h2>${edit.id?'Edit item':'Add item'}</h2><form id="it"><input name="title" placeholder="Title" required value="${esc(edit.title)}"><select name="cat">${CATS.slice(1).map(x=>`<option ${x===edit.cat?'selected':''}>${x}</option>`).join('')}</select><textarea name="desc" placeholder="Description">${esc(edit.desc)}</textarea><input name="url" placeholder="Link (or choose a file)" value="${esc(edit.url)}"><input name="file" type="file"><label>App icon (picture)<input name="icon" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="on">Save item</button></form>
  <h2>Items and downloads</h2>${data.items.map(i=>`<div class="row"><span>${esc(i.title)}: ${counts[i.id]||0}</span><button data-edit="${i.id}">Edit</button><button data-del="${i.id}">Remove</button></div>`).join('')||'<p>No items yet.</p>'}
  <h2>Look and ads</h2><form id="cf">${Object.entries(F).map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(c[k]||(k==='accent'?'#39e600':k==='bg'?'#050705':''))}" ${k==='accent'||k==='bg'?'type="color"':''}></label>`).join('')}<label><input type="checkbox" name="adsOn" style="width:auto" ${c.adsOn?'checked':''}> Show ads</label><br><button class="on">Save settings</button></form>`);
  const save=async()=>{await api('data',{method:'PUT',body:JSON.stringify(data)});apply();await panel();say('Saved.')};
  $('#it').onsubmit=async e=>{e.preventDefault();try{const f=new FormData(e.target),file=f.get('file');let url=f.get('url').trim();
   if(file.size){if(file.size>25*1024*1024)return say('Over 25 MB. Paste a link instead.');say('Uploading…');url=(await api('file?name='+encodeURIComponent(file.name),{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file})).url}
-  const item={id:edit.id||crypto.randomUUID(),title:f.get('title'),cat:f.get('cat'),desc:f.get('desc'),url};
+  let icon=edit.icon||'';const pic=f.get('icon');
+  if(pic.size){if(pic.size>2*1024*1024)return say('Icon is over 2 MB.');say('Uploading icon…');icon=(await api('file?name='+encodeURIComponent(pic.name),{method:'PUT',headers:{'Content-Type':pic.type},body:pic})).url}
+  const item={id:edit.id||crypto.randomUUID(),title:f.get('title'),cat:f.get('cat'),desc:f.get('desc'),url,icon};
   const n=data.items.findIndex(x=>x.id===item.id);n<0?data.items.unshift(item):data.items[n]=item;await save()}catch(err){say(err.message)}};
  $('#cf').onsubmit=async e=>{e.preventDefault();try{const o=Object.fromEntries(new FormData(e.target));o.adsOn=!!o.adsOn;data.config=o;await save()}catch(err){say(err.message)}};
  box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>panel(data.items.find(x=>x.id===b.dataset.edit)));
